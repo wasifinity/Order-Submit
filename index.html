@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>CasyBazar Order Form</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', sans-serif;
+      background: linear-gradient(to right, #f9f9f9, #e6e6e6);
+      color: #333;
+      padding: 20px;
+    }
+
+    .form-wrapper {
+      max-width: 600px;
+      margin: auto;
+      background: #fff;
+      padding: 30px 25px;
+      border-radius: 16px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.08);
+      animation: fadeIn 0.4s ease-in;
+    }
+
+    h2 {
+      text-align: center;
+      margin-bottom: 25px;
+      font-size: 24px;
+      background: linear-gradient(to right, #4e54c8, #8f94fb);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 12px 14px;
+      margin: 10px 0 18px 0;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      font-size: 15px;
+      transition: border 0.2s ease;
+    }
+
+    input:focus, select:focus {
+      border-color: #4e54c8;
+      outline: none;
+    }
+
+    button {
+      width: 100%;
+      padding: 14px;
+      background: linear-gradient(to right, #4e54c8, #8f94fb);
+      color: white;
+      font-size: 16px;
+      font-weight: bold;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.3s ease;
+    }
+
+    button:hover {
+      background: linear-gradient(to right, #3d41b5, #6d71d4);
+    }
+
+    .response {
+      text-align: center;
+      font-size: 15px;
+      margin-top: 15px;
+      font-weight: bold;
+    }
+
+    .success { color: green; }
+    .error { color: red; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="form-wrapper">
+    <h2>🛒 CasyBazar Order Form</h2>
+
+    <form id="orderForm">
+      <input type="text" name="invoice" placeholder="Invoice ID (e.g. CBZ-005)" required />
+      <input type="text" name="customerName" placeholder="Customer Name" required />
+      <input type="text" name="note" placeholder="Note (Optional)" />
+      <input type="text" name="number" placeholder="Phone Number" required />
+      <input type="text" name="address" placeholder="Full Address" required />
+
+      <input type="number" name="productPrice" placeholder="Product Price" required />
+      <input type="number" name="advance" placeholder="Advance Paid" required />
+      <input type="text" name="zone" placeholder="Delivery Zone" required />
+      <input type="number" name="delivery" placeholder="Delivery Charge" required />
+
+      <select name="productType" required>
+        <option value="">Select Product Type</option>
+        <option>Phone Cover</option>
+        <option>Charger Cover</option>
+        <option>Airpods Cover</option>
+      </select>
+
+      <input type="text" name="design" placeholder="Design Name" required />
+      <input type="text" name="models" placeholder="Phone Model" required />
+      <input type="text" name="sellerName" placeholder="Seller/Moderator Name" required />
+
+      <select name="status" required>
+        <option value="">Select Order Status</option>
+        <option>Pending</option>
+        <option>Confirmed</option>
+        <option>Processing</option>
+        <option>Shipped</option>
+        <option>Delivered</option>
+      </select>
+
+      <input type="text" name="colourNote" placeholder="Colour Notes (Optional)" />
+      <input type="text" name="productCode" placeholder="Product Code" required />
+
+      <button type="submit">Submit Order</button>
+      <div id="responseMsg" class="response"></div>
+    </form>
+  </div>
+
+  <script>
+    const form = document.getElementById('orderForm');
+    const responseMsg = document.getElementById('responseMsg');
+
+    form.addEventListener('submit', function(e) {
+      e.preventDefault();
+
+      const formData = new FormData(form);
+      const data = {};
+      formData.forEach((value, key) => data[key] = value);
+
+      fetch("https://script.google.com/macros/s/AKfycbxuPn-PxgNbtLh49v_6JTSXgi-f2W-qlsbMRRE8ILsT-iZZzkzZmmu8lacOsOU5oVPw/exec", {
+        method: "POST",
+        body: JSON.stringify(data),
+        headers: { "Content-Type": "application/json" }
+      })
+      .then(res => res.text())
+      .then(text => {
+        if (text.toLowerCase().includes("success")) {
+          responseMsg.innerHTML = "<div class='success'>✅ Order Submitted Successfully!</div>";
+          form.reset();
+        } else {
+          responseMsg.innerHTML = "<div class='error'>❌ Submission Failed: " + text + "</div>";
+        }
+      })
+      .catch(err => {
+        responseMsg.innerHTML = "<div class='error'>❌ Error: " + err.message + "</div>";
+      });
+    });
+  </script>
+
+</body>
+</html>
